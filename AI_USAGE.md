@@ -1,25 +1,24 @@
-# AI Improvement Record
+# AI Usage Documentation
 
-## Original Development
+**Name:** Josh Oliverio
 
-Explain how you developed the original version and describe any AI assistance used before the first required commit. AI use during this stage should be minimal.
+**Project:** Motorcycle Maintenance & Ride Tracker
 
-## AI Tools Used
+## How AI Was Used
 
-List each AI tool used while improving the application.
+I used AI to help tweak and improve my motorcycle tracker application. AI helped me identify areas where the program could be more organized, user-friendly, and reliable. AI also provided revised Python code that I incorporated into my application.
 
-## Improvements Requested
+## Improvements Made
 
-Describe the important prompts or requests you gave the AI. Do not paste a complete chat transcript.
-
-## Changes Accepted
-
-For each major accepted change, explain what changed, why you accepted it, and how you verified that you understood it.
-
-## Changes Rejected or Revised
-
-Describe any AI suggestion you rejected or modified and explain why.
+- Added a riding expense history feature.
+- Improved input validation.
+- Organized maintenance records by date.
+- Organized upcoming maintenance reminders by mileage.
+- Added an expense breakdown by category.
+- Improved code organization and documentation.
 
 ## What I Learned
 
-Explain what you learned by reviewing and applying the AI-assisted improvements.
+Working with AI helped me better understand how Python functions, error handling, sorting, and CSV files can be used together in a practical application. It also helped me understand how existing code can be improved without changing the overall purpose of the program.
+
+The project allowed me to apply Python concepts to something that relates to my personal interests and everyday life.

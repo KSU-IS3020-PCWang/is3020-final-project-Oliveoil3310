@@ -1,3 +1,4 @@
+
 # ==========================================
 # SECTION 1 - IMPORTS AND DATA SETUP
 # ==========================================
@@ -24,11 +25,13 @@ bike = {}
 maintenance = []
 expenses = []
 
+
 # ==========================================
 # SECTION 2 - FILES AND USER INPUT
 # ==========================================
 
 def load_csv(filename, fields):
+    """Read saved records and check that required columns exist."""
     if not filename.exists():
         return []
 
@@ -50,6 +53,7 @@ def load_csv(filename, fields):
 
 
 def save_csv(filename, fields, records):
+    """Write records to a CSV file and report whether saving succeeded."""
     try:
         with open(filename, "w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=fields)
@@ -63,6 +67,7 @@ def save_csv(filename, fields, records):
 
 
 def ask_number(question, whole=False):
+    """Keep asking until the user enters a valid nonnegative number."""
     while True:
         try:
             answer = input(question).strip()
@@ -87,6 +92,7 @@ def ask_number(question, whole=False):
 
 
 def ask_date():
+    """Validate a date or use today when the input is blank."""
     while True:
         date = input(
             "Date (YYYY-MM-DD or Enter for today): "
@@ -116,7 +122,7 @@ def add_motorcycle():
     model = input("Model: ").strip()
     mileage = ask_number("Current mileage: ", True)
 
-    if year < 1885 or make == "" or model == "":
+    if not 1885 <= year <= datetime.today().year + 1 or make == "" or model == "":
         print("Please enter valid motorcycle information.")
         return
 
@@ -153,6 +159,7 @@ def update_mileage():
         bike.update(updated_bike)
         print("Mileage updated!")
         check_maintenance()
+
 
 # ==========================================
 # SECTION 4 - MAINTENANCE TRACKING
@@ -214,7 +221,7 @@ def view_maintenance():
         print("No maintenance records found.")
         return
 
-    for number, record in enumerate(maintenance, 1):
+    for number, record in enumerate(sorted(maintenance, key=lambda record: record["date"]), 1):
         print("\nRecord", number)
         print("Date:", record["date"])
         print("Service:", record["service"])
@@ -226,6 +233,7 @@ def view_maintenance():
 
 
 def check_maintenance():
+    """Find the latest record for each service and show upcoming deadlines."""
     print("\n--- Upcoming Maintenance ---")
 
     if not bike:
@@ -255,7 +263,7 @@ def check_maintenance():
         print("No scheduled maintenance found.")
         return
 
-    for record in scheduled:
+    for record in sorted(scheduled, key=lambda record: int(record["next_service_mileage"])):
         due = int(record["next_service_mileage"])
         remaining = due - current_mileage
 
@@ -273,6 +281,7 @@ def check_maintenance():
 
         else:
             print(remaining, "miles remaining.")
+
 
 # ==========================================
 # SECTION 5 - EXPENSE TRACKING
@@ -293,6 +302,12 @@ def record_expense():
         "Category (fuel, parts, accessories, other): "
     ).strip()
 
+    category = category.lower()
+
+    while category not in ("fuel", "parts", "accessories", "other", ""):
+        print("Choose fuel, parts, accessories, or other.")
+        category = input("Category: ").strip().lower()
+
     if category == "":
         category = "other"
 
@@ -312,7 +327,21 @@ def record_expense():
         print("Expense saved!")
 
 
+def view_expenses():
+    """Display saved riding expenses in chronological order."""
+    print("\n--- Riding Expense History ---")
+
+    if not expenses:
+        print("No riding expenses found.")
+        return
+
+    for record in sorted(expenses, key=lambda record: record["date"]):
+        print(f'{record["date"]} | {record["description"]} | '
+              f'{record["category"]} | ${float(record["amount"]):.2f}')
+
+
 def calculate_expenses():
+    """Calculate maintenance, riding, and category spending totals."""
     print("\n--- Total Motorcycle Expenses ---")
 
     maintenance_total = 0
@@ -330,7 +359,26 @@ def calculate_expenses():
     print(f"Other expenses: ${riding_total:.2f}")
     print(f"Total spent: ${total:.2f}")
 
+    # Group riding expenses by category using a dictionary.
+    category_totals = {}
+
+    for record in expenses:
+        category = record["category"].strip().lower() or "other"
+
+        category_totals[category] = (
+            category_totals.get(category, 0) + float(record["amount"])
+        )
+
+    print("\n--- Riding Expenses by Category ---")
+
+    if not category_totals:
+        print("No riding expenses recorded.")
+
+    for category, amount in sorted(category_totals.items()):
+        print(f"{category.title()}: ${amount:.2f}")
+
     print("Do not record the same purchase twice.")
+
 
 # ==========================================
 # SECTION 6 - SAVE INFORMATION
@@ -358,6 +406,7 @@ def save_all():
     else:
         print("Some information could not be saved.")
 
+
 # ==========================================
 # SECTION 7 - MAIN MENU
 # ==========================================
@@ -382,9 +431,10 @@ def show_menu():
     print("4. View Maintenance History")
     print("5. Check Upcoming Maintenance")
     print("6. Record Riding Expenses")
-    print("7. Calculate Total Expenses")
-    print("8. Save Information")
-    print("9. Exit")
+    print("7. View Riding Expense History")
+    print("8. Calculate Total Expenses")
+    print("9. Save Information")
+    print("10. Exit")
 
 
 def main():
@@ -393,7 +443,7 @@ def main():
     while True:
         show_menu()
 
-        choice = input("\nChoose an option (1-9): ").strip()
+        choice = input("\nChoose an option (1-10): ").strip()
 
         if choice == "1":
             add_motorcycle()
@@ -414,24 +464,29 @@ def main():
             record_expense()
 
         elif choice == "7":
-            calculate_expenses()
+            view_expenses()
 
         elif choice == "8":
-            save_all()
+            calculate_expenses()
 
         elif choice == "9":
+            save_all()
+
+        elif choice == "10":
             save_all()
             print("Thanks for using Motorcycle Tracker!")
             break
 
         else:
-            print("Invalid option. Choose 1-9.")
+            print("Invalid option. Choose 1-10.")
+
 
 # ==========================================
 # SECTION 8 - START THE PROGRAM
 # ==========================================
 
 def load_all():
+    """Restore saved motorcycle information and records at startup."""
     global bike, maintenance, expenses
 
     saved_bikes = load_csv(BIKE_FILE, BIKE_FIELDS)
